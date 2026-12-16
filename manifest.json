@@ -1,0 +1,23 @@
+{
+  "contract": 2,
+  "identity": {
+    "name": "@absolutejs/http",
+    "category": "http",
+    "tagline": "Make authenticated HTTP requests to an approved origin",
+    "description": "Origin-locked, authentication-aware HTTP transport for AbsoluteJS applications",
+    "docsUrl": "https://github.com/absolutejs/http"
+  },
+  "discovery": {
+    "intents": ["make authenticated HTTP requests to an approved origin"],
+    "keywords": ["http"]
+  },
+  "integration": {
+    "mode": "code-first",
+    "description": "Import @absolutejs/http in application code. Additional entry points include ./conformance, ./runtime, ./ssr, ./testing, ./web."
+  },
+  "settings": {
+    "type": "object",
+    "properties": {}
+  },
+  "wiring": []
+}
