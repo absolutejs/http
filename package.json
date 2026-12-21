@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/http",
-  "version": "0.0.3",
+  "version": "0.1.0",
   "description": "Origin-locked, authentication-aware HTTP transport for AbsoluteJS applications",
   "type": "module",
   "license": "BUSL-1.1",
@@ -39,6 +39,10 @@
       "types": "./dist/runtime.d.ts",
       "import": "./dist/runtime.js"
     },
+    "./bun": {
+      "types": "./dist/bun.d.ts",
+      "bun": "./dist/bun.js"
+    },
     "./ssr": {
       "types": "./dist/ssr.d.ts",
       "import": "./dist/ssr.js"
@@ -62,7 +66,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "rm -rf dist && bun build src/index.ts --root src --outdir dist --target=browser --sourcemap && bun build src/conformance.ts --root src --outdir dist --target=browser --sourcemap && bun build src/runtime.ts --root src --outdir dist --target=browser --sourcemap && bun build src/ssr.ts --root src --outdir dist --target=browser --sourcemap && bun build src/testing.ts --root src --outdir dist --target=browser --sourcemap && bun build src/web.ts --root src --outdir dist --target=browser --sourcemap && tsc --emitDeclarationOnly -p tsconfig.build.json",
+    "build": "rm -rf dist && bun build src/index.ts --root src --outdir dist --target=browser --sourcemap && bun build src/conformance.ts --root src --outdir dist --target=browser --sourcemap && bun build src/runtime.ts --root src --outdir dist --target=browser --sourcemap && bun build src/ssr.ts --root src --outdir dist --target=browser --sourcemap && bun build src/testing.ts --root src --outdir dist --target=browser --sourcemap && bun build src/web.ts --root src --outdir dist --target=browser --sourcemap && bun build src/bun.ts --root src --outdir dist --target=bun --sourcemap && tsc --emitDeclarationOnly -p tsconfig.build.json",
     "check": "bun run typecheck && bun test && bun run build && bun run verify:dist",
     "format": "prettier --write .",
     "test": "bun test",

@@ -13,7 +13,7 @@
   },
   "integration": {
     "mode": "code-first",
-    "description": "Import @absolutejs/http in application code. Additional entry points include ./conformance, ./runtime, ./ssr, ./testing, ./web."
+    "description": "Import @absolutejs/http in application code. Additional entry points include ./bun (request-scoped SSR), ./conformance, ./runtime, ./ssr, ./testing, ./web."
   },
   "settings": {
     "type": "object",

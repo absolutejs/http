@@ -56,6 +56,8 @@ export type AbsoluteHttpJsonRequestOptions = Omit<
 
 export type AbsoluteHttpClientOptions = {
 	transport?: AbsoluteHttpTransport;
+	timeoutMs?: number;
+	maxResponseBytes?: number;
 };
 
 export type AbsoluteHttpClient = {

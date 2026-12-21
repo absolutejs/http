@@ -23,8 +23,7 @@ tokens never enter page code.
   headers are rejected. The runtime provider owns credentials.
 - Redirect following is disabled for trusted requests, preventing a server
   redirect from becoming a credential or request-body forwarding channel.
-- HTTP errors expose status and URL but do not automatically copy a private
-  response body into an exception or diagnostic.
+- Errors report a category and optional status. Provider messages, URLs and response bodies are omitted.
 
 Use `http.request()` when you need a raw `Response`, `http.text()` for text, and
 `http.json()` or the method helpers for JSON. `@absolutejs/sync` remains the
@@ -37,8 +36,7 @@ runtime transport.
 
 ## Explicit transports
 
-SSR code must install or construct a request-scoped transport rather than
-guessing a public origin:
+Create a client per server request with a trusted application origin.
 
 ```ts
 import { createAbsoluteHttpClient } from '@absolutejs/http';
@@ -52,3 +50,31 @@ const http = createAbsoluteHttpClient({
 ```
 
 Tests can use `createTestHttpTransport()` from `@absolutejs/http/testing`.
+
+## Migration to 0.1
+
+Upgrade all consumers in a realm together. The installation registry is versioned.
+Global SSR installation is rejected. On Bun, use the shared client within the
+async lifetime of one request. Keep detached background work outside this scope.
+
+```ts
+import { http } from '@absolutejs/http'
+import { createSsrHttpTransport } from '@absolutejs/http/ssr'
+import { withAbsoluteHttpTransport } from '@absolutejs/http/bun'
+
+const transport = createSsrHttpTransport({ origin: 'https://app.example.com' })
+const orders = await withAbsoluteHttpTransport(transport, () => http.get('/api/orders'))
+```
+
+All response bodies including raw streams default to 10 MiB and a 30 second
+deadline from dispatch. Configure positive integer `maxResponseBytes` and
+`timeoutMs` on `createAbsoluteHttpClient` for larger or longer streams.
+Consume or cancel raw bodies promptly. Provider cancellation is cooperative.
+A timeout does not establish whether a write succeeded.
+
+Custom fetch implementations must honor the supplied Request, including
+redirect mode and signal. A rejected redirected response cannot undo an
+earlier provider action. Conformance is offline by default. Only set
+`exerciseProvider: true` on a controlled test transport that serves
+`GET /conformance?value=1` with JSON `{"ok":true}`. Never use production
+credentials for the test.

@@ -5,6 +5,29 @@
 		{
 			"changes": [
 				{
+					"kind": "breaking",
+					"migration": {
+						"instruction": "Replace global SSR installs with per-request clients or withAbsoluteHttpTransport on Bun. Review deadlines, byte budgets, and sanitized errors.",
+						"manual": true
+					},
+					"summary": "Isolate SSR transports and enforce response limits across HTTP helpers and streams",
+					"symbols": [
+						"createAbsoluteHttpClient",
+						"createAbsoluteHttpTransport",
+						"AbsoluteHttpClientOptions",
+						"installAbsoluteHttpTransport",
+						"withAbsoluteHttpTransport",
+						"AbsoluteHttpConformanceHarness",
+						"inspectAbsoluteHttpConformance"
+					]
+				}
+			],
+			"date": "2026-12-21",
+			"version": "0.1.0"
+		},
+		{
+			"changes": [
+				{
 					"kind": "added",
 					"summary": "Expose a contract 2 package manifest for discovery by developers, agent catalogs and Doctor."
 				}

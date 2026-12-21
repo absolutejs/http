@@ -2,6 +2,8 @@ import { createAbsoluteHttpClient } from './client';
 import type { AbsoluteHttpTransport } from './contracts';
 
 export type AbsoluteHttpConformanceHarness = {
+	/** Explicit opt-in. The provider must be wired to a controlled fixture. */
+	exerciseProvider?: boolean;
 	inspect(request: Request): Promise<void> | void;
 	transport: AbsoluteHttpTransport;
 };
@@ -15,15 +17,21 @@ export const inspectAbsoluteHttpConformance = async (
 			...harness.transport,
 			fetch: async (input, init) => {
 				const request = new Request(input, init);
-				await harness.inspect(request);
+				await harness.inspect(request.clone());
+				if (harness.exerciseProvider === true)
+					return harness.transport.fetch(request);
 				return new Response(JSON.stringify({ ok: true }), {
 					headers: { 'content-type': 'application/json' }
 				});
 			}
 		}
 	});
-	const response = await client.get<{ ok: boolean }>('/conformance?value=1');
-	if (response.ok !== true) issues.push('JSON response did not round-trip');
+	try {
+		const response = await client.get<{ ok: boolean }>('/conformance?value=1');
+		if (response.ok !== true) issues.push('JSON response did not round-trip');
+	} catch {
+		issues.push('HTTP round trip failed');
+	}
 	try {
 		await client.get('https://attacker.invalid/conformance');
 		issues.push('cross-origin request was not rejected');
@@ -47,7 +55,5 @@ export const assertAbsoluteHttpConformance = async (
 ) => {
 	const issues = await inspectAbsoluteHttpConformance(harness);
 	if (issues.length > 0)
-		throw new Error(
-			`HTTP transport conformance failed: ${issues.join('; ')}`
-		);
+		throw new Error(`HTTP transport conformance failed: ${issues.join('; ')}`);
 };

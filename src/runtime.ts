@@ -1,4 +1,4 @@
-import { createWebHttpTransport } from './adapters';
+import { snapshot, createWebHttpTransport } from './adapters';
 import { AbsoluteHttpError, type AbsoluteHttpTransport } from './contracts';
 
 type AbsoluteHttpTransportInstallation = {
@@ -7,10 +7,11 @@ type AbsoluteHttpTransportInstallation = {
 
 type AbsoluteHttpRuntimeRegistry = {
 	fallback?: AbsoluteHttpTransport;
+	scope?: { getStore(): AbsoluteHttpTransport | undefined };
 	installations: AbsoluteHttpTransportInstallation[];
 };
 
-const RUNTIME_REGISTRY = Symbol.for('@absolutejs/http/runtime');
+const RUNTIME_REGISTRY = Symbol.for('@absolutejs/http/runtime/v1');
 const registryHost = globalThis as { [key: symbol]: unknown };
 
 const isRuntimeRegistry = (
@@ -44,13 +45,24 @@ const fallbackTransport = () => {
 };
 
 export const getAbsoluteHttpTransport = () =>
+	(
+		registryHost[
+			Symbol.for('@absolutejs/http/ssr/v1')
+		] as AbsoluteHttpRuntimeRegistry['scope']
+	)?.getStore() ??
 	runtimeRegistry.installations.at(-1)?.transport ??
 	(runtimeRegistry.fallback ??= fallbackTransport());
 
 export const installAbsoluteHttpTransport = (
 	transport: AbsoluteHttpTransport
 ) => {
-	const installation = { transport };
+	const copy = snapshot(transport);
+	if (copy.runtime === 'ssr')
+		throw new AbsoluteHttpError(
+			'not-configured',
+			'Use a request-scoped client or withAbsoluteHttpTransport for SSR.'
+		);
+	const installation = { transport: copy };
 	runtimeRegistry.installations.push(installation);
 
 	return () => {
