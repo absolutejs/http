@@ -1,0 +1,38 @@
+{
+  "algorithm": "Ed25519",
+  "trust": "Temporary local signing key. No CI trust granted.",
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAlYUePeV1ZBp0LPw3o0O/yp3SHV/nsZAVTSXEzp/tb2U=\n-----END PUBLIC KEY-----\n",
+  "signed": {
+    "commit": "c71d46da8f4ac4cff8aa19c95da638d83deb4eb0",
+    "tree": "abddf48d6ed9130edadfb32a3c0bca16a33ddb57",
+    "repository": "https://github.com/absolutejs/http.git",
+    "platform": "linux",
+    "architecture": "x64",
+    "bun": "1.4.2",
+    "scope": "Local package checks and signed tarball. CI builds independently.",
+    "environment": {
+      "NODE_OPTIONS": "--max-old-space-size=2500",
+      "TELEMETRY_OFF": "1"
+    },
+    "artifact": "http.tgz",
+    "artifactSha256": "211113e953b67bf5a902798c2cce2c665fc59f58c36a57d68253fcee6f05a641",
+    "logSha256": "8309b9d495314cf940d8e0a6ef1d35e1856f3f1590e095ccae417112a0af62ea",
+    "proof": {
+      "bun": "1.4.2",
+      "command": [
+        "bash",
+        "-c",
+        "set -eo pipefail\nbun install --frozen-lockfile\nbun run check\nbun run check:package\nbun pm pack --ignore-scripts --quiet --filename \"$W/http.tgz\"\nsha256sum \"$W/http.tgz\""
+      ],
+      "contractVersion": 1,
+      "createdAt": "2026-12-21T08:56:07.625Z",
+      "sourceTree": "abddf48d6ed9130edadfb32a3c0bca16a33ddb57",
+      "attestation": {
+        "algorithm": "ed25519",
+        "keyId": "06f92c3b0a900da7a7b000bb9a6ead500804d1dc050dca26504a95e58fb25eea",
+        "signature": "SDASGsZyk34aaZKDzfdx+gGDU1Bzlp7WUVR7xiotgSkgi/UC2PIp+/U25mZoM/3KsmK7EhNvdS6xwS+SxQ3yAw=="
+      }
+    }
+  },
+  "signatureOfCompactJson": "S65iI58BRgK/tvXSatmYJuC3k9x3XcWTNQN/EqqtLb4SQqIth6sLj7tO0us6TAk/0hk8ANUHSTR/zAgSqeqCBA=="
+}
