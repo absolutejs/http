@@ -70,18 +70,30 @@ test('timeout covers uncooperative fetch, streaming and caller cancellation', as
 		transport: ssr('a', async () => stream()),
 		timeoutMs: 30
 	});
-	await expect((await client.fetch('/')).text()).rejects.toThrow();
+	await expect((await client.fetch('/')).text()).rejects.toMatchObject({
+		code: 'timeout'
+	});
 	expect(cancelled).toBe(true);
 	const c = new AbortController();
 	const raw = await client.fetch('/', { signal: c.signal });
 	c.abort('PRIVATE');
-	await expect(raw.text()).rejects.toThrow();
+	await expect(raw.text()).rejects.toMatchObject({ code: 'aborted' });
 	await expect(
 		createAbsoluteHttpClient({
 			transport: ssr('a', () => new Promise<Response>(() => {})),
 			timeoutMs: 20
 		}).get('/')
-	).rejects.toMatchObject({ code: 'aborted' });
+	).rejects.toMatchObject({
+		code: 'timeout',
+		message: 'HTTP request timed out.'
+	});
+	const caller = new AbortController();
+	const pending = createAbsoluteHttpClient({
+		transport: ssr('a', () => new Promise<Response>(() => {})),
+		timeoutMs: 5000
+	}).get('/', { signal: caller.signal });
+	caller.abort('PRIVATE');
+	await expect(pending).rejects.toMatchObject({ code: 'aborted' });
 });
 test('controlled provider conformance actually invokes the provider', async () => {
 	let n = 0;

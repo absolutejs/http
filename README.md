@@ -78,3 +78,14 @@ earlier provider action. Conformance is offline by default. Only set
 `exerciseProvider: true` on a controlled test transport that serves
 `GET /conformance?value=1` with JSON `{"ok":true}`. Never use production
 credentials for the test.
+
+## Health
+
+`@absolutejs/http` has no health checks: it runs in the browser, PWA, Capacitor
+and SSR, where a failure belongs to the caller. Every failure is an
+`AbsoluteHttpError` with a `code`: `network`, `http` (with `status`),
+`response`, `origin`, `body`, `not-configured`, `aborted` or `timeout`. Since
+0.2, `timeout` means the request ran past `timeoutMs` (default 30 seconds) and
+`aborted` means the caller cancelled it, so a server that stops answering no
+longer looks like a cancellation that callers rightly ignore. Report failures
+from the browser with `@absolutejs/errors` to see them on a dashboard.

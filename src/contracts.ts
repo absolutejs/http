@@ -20,7 +20,8 @@ export type AbsoluteHttpErrorCode =
 	| 'network'
 	| 'not-configured'
 	| 'origin'
-	| 'response';
+	| 'response'
+	| 'timeout';
 
 export class AbsoluteHttpError extends Error {
 	readonly code: AbsoluteHttpErrorCode;
