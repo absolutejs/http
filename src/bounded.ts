@@ -7,8 +7,11 @@ export function bound(value: number, max = Number.MAX_SAFE_INTEGER) {
 		);
 	return value;
 }
-const aborted = () =>
-	new AbsoluteHttpError('aborted', 'HTTP request aborted or timed out.');
+const aborted = () => new AbsoluteHttpError('aborted', 'HTTP request aborted.');
+/* Apart from aborted: callers rightly ignore their own cancellations, and a
+ * server that stops answering must not look like one. */
+const timedOut = () =>
+	new AbsoluteHttpError('timeout', 'HTTP request timed out.');
 const failed = () =>
 	new AbsoluteHttpError('response', 'HTTP response could not be read.');
 const discard = (r: Response) => {
@@ -23,6 +26,8 @@ export async function send(
 ) {
 	if (request.signal.aborted) throw aborted();
 	const controller = new AbortController();
+	let expired = false;
+	const ended = () => (expired ? timedOut() : aborted());
 	let stop: () => void = () => {};
 	const abort = () => {
 		if (!controller.signal.aborted) {
@@ -30,7 +35,10 @@ export async function send(
 			stop();
 		}
 	};
-	const timer = setTimeout(abort, timeoutMs);
+	const timer = setTimeout(() => {
+		expired = true;
+		abort();
+	}, timeoutMs);
 	request.signal.addEventListener('abort', abort, { once: true });
 	const finish = () => {
 		clearTimeout(timer);
@@ -41,7 +49,7 @@ export async function send(
 	try {
 		const outbound = new Request(request, { signal: controller.signal });
 		res = await new Promise<Response>((resolve, reject) => {
-			stop = () => reject(aborted());
+			stop = () => reject(ended());
 			Promise.resolve(transport.fetch(outbound)).then((r) => {
 				if (controller.signal.aborted) {
 					if (r instanceof Response) discard(r);
@@ -53,7 +61,7 @@ export async function send(
 	} catch {
 		finish();
 		throw controller.signal.aborted
-			? aborted()
+			? ended()
 			: new AbsoluteHttpError('network', 'HTTP request failed.');
 	}
 	try {
@@ -92,7 +100,7 @@ export async function send(
 				stop = () => {
 					if (!done) {
 						cancel();
-						c.error(aborted());
+						c.error(ended());
 					}
 				};
 				if (controller.signal.aborted) stop();

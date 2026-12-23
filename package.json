@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/http",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Origin-locked, authentication-aware HTTP transport for AbsoluteJS applications",
   "type": "module",
   "license": "BUSL-1.1",
