@@ -5,6 +5,19 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Validate HTTP origins, SSR scope, transport hooks, request options and response limits in Doctor.",
+					"symbols": [
+						"createAbsoluteHttpClient"
+					]
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.2.3"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Keep class transport getters and bound methods in conformance checks and choose a distinct comparison origin.",
 					"symbols": [
