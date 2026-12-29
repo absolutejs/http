@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/http",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Origin-locked, authentication-aware HTTP transport for AbsoluteJS applications",
   "type": "module",
   "license": "BUSL-1.1",
@@ -21,7 +21,8 @@
     "dist",
     "manifest.json",
     "manifest.mjs",
-    "manifest.d.mts"
+    "manifest.d.mts",
+    "diagnostics.mjs"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -60,7 +61,8 @@
       "import": "./manifest.mjs",
       "default": "./manifest.mjs"
     },
-    "./manifest.json": "./manifest.json"
+    "./manifest.json": "./manifest.json",
+    "./diagnostics": "./diagnostics.mjs"
   },
   "publishConfig": {
     "access": "public"
@@ -82,6 +84,8 @@
     "typescript": "5.9.3"
   },
   "absolutejs": {
-    "manifestContract": 2
+    "manifestContract": 2,
+    "doctorContract": 1,
+    "doctorHostChecks": true
   }
 }
