@@ -1,3 +1,4 @@
+import { snapshot } from './adapters';
 import { createAbsoluteHttpClient } from './client';
 import type { AbsoluteHttpTransport } from './contracts';
 
@@ -12,14 +13,14 @@ export const inspectAbsoluteHttpConformance = async (
 	harness: AbsoluteHttpConformanceHarness
 ) => {
 	const issues: string[] = [];
+	const transport = snapshot(harness.transport);
 	const client = createAbsoluteHttpClient({
 		transport: {
-			...harness.transport,
+			...transport,
 			fetch: async (input, init) => {
 				const request = new Request(input, init);
 				await harness.inspect(request.clone());
-				if (harness.exerciseProvider === true)
-					return harness.transport.fetch(request);
+				if (harness.exerciseProvider === true) return transport.fetch(request);
 				return new Response(JSON.stringify({ ok: true }), {
 					headers: { 'content-type': 'application/json' }
 				});
@@ -33,7 +34,11 @@ export const inspectAbsoluteHttpConformance = async (
 		issues.push('HTTP round trip failed');
 	}
 	try {
-		await client.get('https://attacker.invalid/conformance');
+		const other =
+			transport.origin === 'https://attacker.invalid'
+				? 'https://other.invalid'
+				: 'https://attacker.invalid';
+		await client.get(other + '/conformance');
 		issues.push('cross-origin request was not rejected');
 	} catch {
 		// Expected.
